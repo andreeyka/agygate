@@ -58,7 +58,7 @@ func (state AccountState) Current() string {
 	return state.CurrentAccount.Email
 }
 
-var errUnavailable = errors.New("Orca is not running on this computer. Start Orca and try again")
+var errUnavailable = errors.New("Orca is not running or its runtime metadata is unavailable. Start Orca or orcad, or set ORCA_USER_DATA_PATH to its data directory")
 
 func userDataPath() (string, error) {
 	if path := os.Getenv("ORCA_USER_DATA_PATH"); path != "" {
@@ -82,7 +82,14 @@ func userDataPath() (string, error) {
 	if config == "" {
 		config = filepath.Join(home, ".config")
 	}
-	return filepath.Join(config, "orca"), nil
+	desktop := filepath.Join(config, "orca")
+	// Standalone Linux servers run orcad without a desktop profile.
+	if runtime.GOOS == "linux" {
+		if _, err := os.Stat(filepath.Join(desktop, "orca-runtime.json")); errors.Is(err, os.ErrNotExist) {
+			return filepath.Join(home, ".orca"), nil
+		}
+	}
+	return desktop, nil
 }
 
 func Connect() (*Runtime, error) {
@@ -115,7 +122,7 @@ func Connect() (*Runtime, error) {
 func (orca *Runtime) call(method string, params, result any) error {
 	conn, err := dial(orca.endpoint)
 	if err != nil {
-		return errUnavailable
+		return fmt.Errorf("cannot connect to Orca runtime: %w", err)
 	}
 	defer conn.Close()
 

@@ -92,7 +92,9 @@ Existing files require `--force`. The active `agy` login is protected even with 
 
 ### Add an account to Orca
 
-Start Orca and run `agygate --orca` in the same environment. For desktop Orca, use a local terminal. For a remote Orca server, run the command on that server. Both must see the same `agy` login.
+Run `agygate --orca` as the user running Orca or its standalone server (`orcad`). For desktop Orca, use a local terminal. For a remote Orca server, run the command on that server. Both must see the same `agy` login.
+
+On Linux, AgyGate checks `$XDG_CONFIG_HOME/orca` (default `~/.config/orca`) for `orca-runtime.json`, then `~/.orca` if the file is missing. To select a specific runtime, use `ORCA_USER_DATA_PATH="$HOME/.orca" agygate --orca`.
 
 AgyGate skips accounts already saved in Orca. Otherwise, it saves the current account, briefly switches `agy` to the new account so Orca can save it, then switches back. Existing sessions keep running. **Wait for the command to finish before starting new sessions**, as they may pick up the temporary account.
 
